@@ -62,7 +62,8 @@ void StepWindow::Test232BComplete()
 
 	vector <Data> temp;//Буфер данных
 	vector <Data> MaxU;//Контенер для поиска максимума нарпяжения
-	vector <Data> Quad;//Контенер для квадратурного напряжения
+	vector <Data> Quad[2];//Контенер для квадратурного напряжения
+	vector <Data> Tok;
 	
 	vector<Data> adt = data;//Контенер данных с устройства
 	vector <int> Grad;//Контенер минимумов напряжения
@@ -82,13 +83,13 @@ void StepWindow::Test232BComplete()
 			if (flagResist)
 			{
 				if (adt[i].V2 < 500)
-					Quad.push_back(adt[i]);
+					Quad[1].push_back(adt[i]);
 				continue;
 			}
 			//*Участок поиска силы тока
 			if (adt[i].angle > 20 && adt[i].angle < 45)
 			{
-
+				Tok.push_back(adt[i]);
 				Uav += adt[i].V2;
 				UavSize++;
 
@@ -101,8 +102,10 @@ void StepWindow::Test232BComplete()
 			//*Участок поиска квадратурного напряжения
 			if ((adt[i].angle >= 201 && adt[i].angle < 269) || adt[i].angle >= 291)
 			{
-				if (adt[i].V2 < 500)
-					Quad.push_back(adt[i]);
+				if (adt[i].V2 < 290)
+					Quad[0].push_back(adt[i]);
+				else
+					Quad[1].push_back(adt[i]);
 				if (adt[i].angle > 350)flagResist = true;
 			}
 			//*Смена при перепрыжке с неизмеремого участка на измеряемый
@@ -147,11 +150,14 @@ void StepWindow::Test232BComplete()
 		return;
 	}
 	//*Убираем ошибки при переключении схемы комутации и усредняем данные
-	Quad = EraseErrors(Quad);
-	Serialization("Quad", Quad);
+	Quad[0] = EraseErrors(Quad[0]);
+	Quad[1] = EraseErrors(Quad[1]);
+	Serialization("Quad1", Quad[0]);
+	Serialization("Quad2", Quad[1]);
+	Serialization("Tok", Tok);
 	int maxU = FindMaxV(MaxU);//Индекс максимального напряжения
 	Uav /= UavSize;
-	float Isr = Uav / 1000;//Сила тока
+	float Isr = Uav / 1000;//Сила токa
 	try
 	{
 		for (int i = 0; i < allData.size(); i++)
@@ -262,8 +268,10 @@ void StepWindow::Test232BComplete()
 	}
 
 	//*Цветные ячейки
-	int QuadM = FindMaxV(Quad);
-	Quad[QuadM].V2 = Quad[QuadM].V2 * QuadCoef;
+	int QuadM1 = FindMaxV(Quad[0]);
+	int QuadM2 = FindMaxV(Quad[1]);
+	float MaxQuad = Quad[0][QuadM1].V2 < Quad[1][QuadM2].V2 ? Quad[0][QuadM1].V2 : Quad[1][QuadM2].V2;
+	MaxQuad *= QuadCoef;
 	Isr = Isr * ICoef;
 	MaxU[maxU].V2 = MaxU[maxU].V2 * UCoef;
 	QStandardItem* IsrText = new QStandardItem(QString::fromStdString(to_string(Isr).erase(4, 8)));
@@ -271,11 +279,11 @@ void StepWindow::Test232BComplete()
 	QStandardItem* elText = new QStandardItem(QString::fromStdString(to_string(elAssimetry).erase(4, 8)));
 	QStandardItem* RotorText = new QStandardItem(QString::fromStdString(to_string(neravRotor).erase(4, 8)));
 	QStandardItem* StatorText = new QStandardItem(QString::fromStdString(to_string(neravStator).erase(4, 8)));
-	QStandardItem* QuadText = new QStandardItem(QString::fromStdString(to_string((Quad[QuadM].V2)).erase(5, 9)));
+	QStandardItem* QuadText = new QStandardItem(QString::fromStdString(to_string((MaxQuad)).erase(5, 9)));
 	QStandardItem* UMaxText = new QStandardItem(QString::fromStdString(to_string((MaxU[maxU].V2 / 1000)).erase(4, 8)));
 
 	writer << "\n" << Isr << "\n" << MaxU[maxU].V2 / 1000 << "\n" << elAssimetry 
-		<< "\n" << neravRotor << "\n"<< neravStator << "\n" << neravU << "\n" << Quad[QuadM].V2 << "\n";
+		<< "\n" << neravRotor << "\n"<< neravStator << "\n" << neravU << "\n" << MaxQuad << "\n";
 
 	Isr > 15 ? IsrText->setBackground(red) : IsrText->setBackground(green);
 	(MaxU[maxU].V2 / 1000) < 7 ? UMaxText->setBackground(red) : UMaxText->setBackground(green);
@@ -283,10 +291,11 @@ void StepWindow::Test232BComplete()
 	elAssimetry <= 10 ? elText->setBackground(green) : (elAssimetry <= 17 ? elText->setBackground(yellow) : elText->setBackground(red));
 	neravRotor <= 10 ? RotorText->setBackground(green) : (neravRotor <= 20 ? RotorText->setBackground(yellow) : RotorText->setBackground(red));
 	neravStator <= 10 ? StatorText->setBackground(green) : (neravStator <= 20 ? StatorText->setBackground(yellow) : StatorText->setBackground(red));
-	Quad[QuadM].V2 <= 150 ? QuadText->setBackground(green) : (Quad[QuadM].V2 <= 200 ? QuadText->setBackground(yellow) : QuadText->setBackground(red));
+	MaxQuad <= 150 ? QuadText->setBackground(green) : (MaxQuad <= 200 ? QuadText->setBackground(yellow) : QuadText->setBackground(red));
 
 	//*Заполнения таблицы 
 	model->setItem(loop, 0, IsrText);
+	//model->setItem(loop, 0, new QStandardItem(I->toPlainText()));
 	model->setItem(loop, 1, UMaxText);
 	model->setItem(loop, 2, new QStandardItem("0'"));
 	k = 15;
@@ -1151,7 +1160,20 @@ void StepWindow::CreateWindow(QString device)
 	label6->setFont(font);
 	I->setReadOnly(true);
 	I->zoomIn(30);
-	I->setMaximumHeight(200);
+	I->setStyleSheet("QTextEdit{"
+		"background-color: #323232;"
+		"color: white;"
+		"border-style: outset;"
+		"border-width: 2px;"
+		"border-radius: 10px;"
+		"border-color: #CCCCCC;"
+		"font: 50px;"
+		"padding: 6px;"
+		"}"
+		"QPushButton::pressed{"
+		"background-color:  #666666;"
+		"border-style: inset;"
+		"}");
 
 	QLabel* label7 = new QLabel("Фаза I");
 	IPhase->setReadOnly(true);
@@ -1211,9 +1233,12 @@ void StepWindow::CreateWindow(QString device)
 	AngleV->addWidget(textAngle);
 	RmsV->addWidget(label3);
 	RmsV->addWidget(RmsV2);
+	IV->addWidget(label6);
+	IV->addWidget(I);
 
 	MeasureH->addLayout(AngleV);
 	MeasureH->addLayout(RmsV);
+	//MeasureH->addLayout(IV);
 
 	PortV->addWidget(label);
 	ComboBoxes->addWidget(comboPort1);
@@ -2386,5 +2411,5 @@ StepWindow::~StepWindow()
 	if (!work->port->isOpen())return;
 	work->Stop();
 	work->disconnect();
-	free(work);
+	delete(work);
 }
