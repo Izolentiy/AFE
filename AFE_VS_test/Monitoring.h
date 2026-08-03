@@ -26,6 +26,8 @@ public:
 	void Connect();
 	//@brief Метод отключения от com-порта
 	void Disconnect();
+	void Zero();
+	void Start();
 	//@brief Метод останавливающий все процессы на контроллере
 	void Stop();
 	//@brief Метод обновления данных на пользовательском интерфейсе
@@ -102,9 +104,11 @@ private:
 	int min = 0;// Минуты угла
 	int sec = 0;// Секунды Угла
 	float secDec = 0;
+	float ResetDeltaAngle = 0;
 	vector<Data> data;//контенер измеренных данных
 	vector<Data> AvCont;
 	QTimer* timer = new QTimer(this);// Таймер для вывода данных на интерфейс
 	QTimer* timerAverage = new QTimer(this);// Таймер для усреднения данных
 	bool connection;// Статус подключения к порту
+	bool ResetDelta = false;
 };

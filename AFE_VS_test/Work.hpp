@@ -341,7 +341,7 @@ public:
 				OutputU = 3900;
 			}
 
-			if (OutputFreq < 400 || OutputFreq > 12200)
+			if (OutputFreq < 400 || OutputFreq > 14000)
 			{
 				QMessageBox msgBox;
 				msgBox.setText("Ошибка: установлена неправильная частота!");
@@ -620,11 +620,19 @@ public:
 	void ReadyStart(int Dir, int StepRate, int Period, int Count)
 	{
 		processes.clear(processStart);
-		stepDirection direction;
-		if (Dir == 0)
+		stepDirection direction = stepDirection::Backward;
+		switch (Dir)
+		{
+		case 0:
 			direction = stepDirection::Forward;
-		else
+			break;
+		case 1:
 			direction = stepDirection::Backward;
+			break;
+		default:
+			direction = stepDirection::Backward;
+			break;
+		}
 		stepRatio ratio = stepRatio::_1;
 		switch (StepRate)
 		{

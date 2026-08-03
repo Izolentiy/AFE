@@ -28,9 +28,10 @@ int main(int argc, char* argv[])
     QCoreApplication::setApplicationName("Монитор");
     w.show();
     return a.exec();*/
+
     //включить для программы метер
     StartWindow main{};
     main.show();
     return 0;
 }
-//TODO: <17 a He 20 :<
+// Основная версия В.1.дд.мм.гг

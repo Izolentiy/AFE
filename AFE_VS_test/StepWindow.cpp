@@ -106,7 +106,8 @@ void StepWindow::Test232BComplete()
 					Quad[0].push_back(adt[i]);
 				else
 					Quad[1].push_back(adt[i]);
-				if (adt[i].angle > 350)flagResist = true;
+				//if (adt[i].angle > 350)flagResist = true;
+				if (adt[i].angle > 290)flagResist = true;
 			}
 			//*Смена при перепрыжке с неизмеремого участка на измеряемый
 			if (!CheckDiap(adt[i].angle, adt[i].min))
@@ -270,7 +271,7 @@ void StepWindow::Test232BComplete()
 	//*Цветные ячейки
 	int QuadM1 = FindMaxV(Quad[0]);
 	int QuadM2 = FindMaxV(Quad[1]);
-	float MaxQuad = Quad[0][QuadM1].V2 < Quad[1][QuadM2].V2 ? Quad[0][QuadM1].V2 : Quad[1][QuadM2].V2;
+	float MaxQuad = Quad[0][QuadM1].V2 > Quad[1][QuadM2].V2 ? Quad[0][QuadM1].V2 : Quad[1][QuadM2].V2;
 	MaxQuad *= QuadCoef;
 	Isr = Isr * ICoef;
 	MaxU[maxU].V2 = MaxU[maxU].V2 * UCoef;
@@ -1826,7 +1827,7 @@ void StepWindow::ConvertAngle(float _angle, bool twin)
 void StepWindow::AboutProgramm()
 {
 	QMessageBox box;
-	box.setText("Программа измерений программноаппаратного комплекса УПП-1 \nFirmware версия 1.0 \nИдентификационный номер (CRC32): 889DBC3C");
+	box.setText("Программа измерений программноаппаратного комплекса УПП-1 версия 0.2026.08.03 \nFirmware версия 1.0 \nИдентификационный номер (CRC32): 889DBC3C");
 	box.exec();
 }
 
@@ -2393,7 +2394,7 @@ Data StepWindow::Read()
 	temp.angleGrad = work->measure->refAngle;
 	temp.V1 = measures_t(work->measure->Result).V1.RMS;
 	if (DeviceName == "СКТ-265Д")
-		temp.V2 = measures_t(work->measure->Result).V2.RMS * 3.86;
+		temp.V2 = measures_t(work->measure->Result).V2.RMS * 4;// 
 	else
 		temp.V2 = measures_t(work->measure->Result).V2.RMS;
 	temp.Phase1 = measures_t(work->measure->Result).V1.Phase;

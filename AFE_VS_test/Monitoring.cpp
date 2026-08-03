@@ -23,6 +23,7 @@ void Monitoring::Create()
 	QObject::connect(ui.btnMonitor, &QPushButton::clicked, this, &Monitoring::Monitor);
 	QObject::connect(ui.btnStop, &QPushButton::clicked, this, &Monitoring::Stop);
 	QObject::connect(ui.ChangeSettings, &QPushButton::clicked, this, &Monitoring::ChangeSettings);
+	QObject::connect(ui.btUpdate, &QPushButton::clicked, this, &Monitoring::Zero);
 	//QObject::connect(ui.btnStart, &QPushButton::clicked, this, &Monitoring::Start);
 
 	QPushButton *aboutButton = new QPushButton("О программе");
@@ -82,6 +83,15 @@ void Monitoring::Disconnect()
 	ui.StatusCon->setText(QString::fromStdString(connection == true ? "Статус : подключено" : "Статус : отключено"));
 	timer->stop();
 	timerAverage->stop();
+	ResetDeltaAngle = 0;
+	ResetDelta = false;
+}
+
+void Monitoring::Zero()
+{
+	ResetDeltaAngle = work->measure->refAngle;
+	ResetDelta = true;
+	ui.textAngle->setPlainText("");
 }
 
 void Monitoring::Stop()
@@ -90,14 +100,18 @@ void Monitoring::Stop()
 	timer->stop();
 	timerAverage->stop();
 	ui.ChangeSettings->setEnabled(true);
+	ResetDeltaAngle = 0;
+	ResetDelta = false;
 }
 
 //void Monitoring::Start()
 //{
 //	if (!work->port->isOpen())return;
-//	int ratio = pow(2, ui.spd->currentIndex());
+//	
 //	int step = ui.step->toPlainText().toInt();
-//	work->ReadyStart(0, ratio, 200, step);
+//	int dir = ui.dir->toPlainText().toInt();
+//	int spd = ui.speed->toPlainText().toInt();
+//	work->ReadyStart(dir, spd, 200, step);
 //	timer->start();
 //	_sleep(10);
 //	work->processRun();
@@ -106,6 +120,7 @@ void Monitoring::Stop()
 void Monitoring::StepThreading()
 {
 	ConvertAngle(work->measure->refAngle);
+
 	std::ostringstream stream;
 	stream << std::fixed << std::setprecision(1) << secDec;
 	std::string roundedString = stream.str();
@@ -222,9 +237,17 @@ Data Monitoring::Read()
 	temp.angle = angle;
 	temp.min = min;
 	temp.sec = sec;
-	temp.angleGrad = work->measure->refAngle;
+	if (ResetDelta)
+	{
+		float tmp = work->measure->refAngle - ResetDeltaAngle;
+		if (tmp < 0) tmp += 360;
+
+		temp.angleGrad = tmp;
+	}
+	else
+		temp.angleGrad = work->measure->refAngle;
 	temp.V1 = measures_t(work->measure->Result).V1.RMS;
-	temp.V2 = measures_t(work->measure->Result).V2.RMS * 2;
+	temp.V2 = measures_t(work->measure->Result).V2.RMS;
 	temp.Phase1 = measures_t(work->measure->Result).V1.Phase;
 	temp.Phase2 = measures_t(work->measure->Result).V2.Phase;
 	temp.I = measures_t(work->measure->Result).I.RMS;
