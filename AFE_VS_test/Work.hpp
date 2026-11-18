@@ -341,7 +341,7 @@ public:
 				OutputU = 3900;
 			}
 
-			if (OutputFreq < 400 || OutputFreq > 14000)
+			if (OutputFreq < 100 || OutputFreq > 14000)
 			{
 				QMessageBox msgBox;
 				msgBox.setText("Ошибка: установлена неправильная частота!");
@@ -461,7 +461,7 @@ public:
 			this->control->transmit(1, Service::Type::TransmitConfirmed);
 			return std::make_pair(this->control->getAddress(), Service::State::Ready);
 			});
-		processes.add(processStart, setStepper(stepDirection::Forward, stepRatio::_1_2, 900, 100000));//125к 365град - 115к 280град
+		processes.add(processStart, setStepper(stepDirection::Forward, stepRatio::_1_2, 1800, 100000));//125к 365град - 115к 280град
 		processes.add(processStart, startStepper());
 	}
 
@@ -471,16 +471,12 @@ public:
 		processes.clear(processStart);
 		processes.add(processStart, load());
 		processes.add(processStart, setOutputSKT265());
-		processes.add(processStart, setStepper(stepDirection::Backward, stepRatio::_1, 1300, 600));
-		processes.add(processStart, startStepper());
 		processes.add(processStart, [this]() {
 			this->control->command = controlService::startMeasuremnt;
 			this->control->transmit(1, Service::Type::TransmitConfirmed);
 			return std::make_pair(this->control->getAddress(), Service::State::Ready);
 			});
-		processes.add(processStart, setStepper(stepDirection::Forward, stepRatio::_1_4, 700, 120000));//1_4 700 120000  1_8 700 225000
-		processes.add(processStart, startStepper());
-		processes.add(processStart, setStepper(stepDirection::Backward, stepRatio::_1, 1300, 25000));
+		processes.add(processStart, setStepper(stepDirection::Forward, stepRatio::_1_4, 700, 100000));//1_4 700 120000  1_8 700 225000
 		processes.add(processStart, startStepper());
 	}
 
@@ -550,7 +546,7 @@ public:
 		else
 			direction = stepDirection::Backward;
 		processes.clear(processStart);
-		stepRatio ratio;
+		stepRatio ratio = stepRatio::_1;
 		switch (StepRate)
 		{
 		case 1:

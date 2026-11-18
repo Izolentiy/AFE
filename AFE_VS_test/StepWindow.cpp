@@ -491,30 +491,36 @@ void StepWindow::Test45D20Complete()
 
 void StepWindow::Test265DComplete()
 {
-	//Stop();
-	//testTimer->stop();
+	//data = ReadFromFile("Data0");
+	Stop();
+	testTimer->stop();
 	stringstream writer;//потоковая запись результатов измерений в файл
 	stringstream helper;
-	//*Запись данных в файл
 	
-	data = ReadFromFile("Data000");
 	bool endDiap = true;
 	bool endLoop = false;
 	vector<vector<Data>> MinAngl;
 	vector<Data> adt = data;//Контенер данных с устройства
 	vector<Data> MinU;//Напряжение в каждом диапазоне
+	vector<Data> MinX3;
 	vector<Data> elCur;
 	vector<Data> Quad;
 	vector<int> Grad;
+	vector<float> angleFloat;
+	vector<int> minV;
+	vector<int> minAngle;
 	float MaxQuad = 0;
 	float MaxU1 = 0;
 	float MaxU2 = 0;
 	float UMin = 0;
 	float MaxTok = 0;
+	float assym;
 	int MaxMin = 0;
+	int ind = 0;
+
 	try
 	{
-		for (int i = 0; i < adt.size(); i++)
+		for (int i = 1500; i < adt.size(); i++)
 		{
 			if (!endLoop)
 			{
@@ -526,13 +532,12 @@ void StepWindow::Test265DComplete()
 					 || adt[i].angle > 155 && adt[i].angle < 180 || adt[i].angle > 200 && adt[i].angle < 225 
 					 || adt[i].angle > 245 && adt[i].angle < 270 || adt[i].angle > 290 && adt[i].angle < 315 || adt[i].angle > 335)
 				{
-					if (adt[i].V2 < 300)
+					if (adt[i].V2 < 350)
 						Quad.push_back(adt[i]);
 				}
 
 
 				if (adt[i].angle >= 359) endLoop = true;
-
 
 				for (int j = 0; j < 8; j++)
 				{
@@ -565,7 +570,7 @@ void StepWindow::Test265DComplete()
 			}
 			else
 			{
-				if(adt[i].V2 < 700)
+				if(adt[i].V2 < 350)
 					Quad.push_back(adt[i]);
 			}
 		}
@@ -575,145 +580,182 @@ void StepWindow::Test265DComplete()
 		QMessageBox::warning(window, "Error", "Не удалось выполнить разделение данных, проверьте правильность установки датчика.");
 		return;
 	}
-	for (int i = 0; i < allData.size(); i++)
+	try
 	{
-		Serialization("Dt" + to_string(i), allData[i]);
+		if (allData.size() != 10)
+		{
+			
+			QMessageBox::warning(window, "Error", "Ошибка деления данных - " + QString::fromStdString(to_string(allData.size())));
+			return;
+		}
+		for (int i = 0; i < allData.size(); i++)
+		{
+			
+			if (i == 3 || i == 4)continue;
+			MinAngl.push_back(allData[i]);
+			int t = FindMinV(allData[i]);
+			float angleF = allData[i][t].angleGrad - 5;
+			angleFloat.push_back(angleF);
+			helper << angleF << "  ";
+			
+		}
+		helper << "\n";
 	}
-	//try
-	//{
-	//	if (allData.size() < 10)
-	//	{
-	//		QMessageBox::warning(window, "Error", "Не удалось выполнить разделение данных, проверьте правильность установки датчика.");
-	//		return;
-	//	}
-	//	for (int i = 0; i < allData.size(); i++)
-	//	{
-	//		if (i == 3 || i == 4)continue;
-	//		MinAngl.push_back(allData[i]);
-	//	}
-	//}
-	//catch (...)
-	//{
-	//	QMessageBox::warning(window, "Error", "Не удалось выполнить обработку данных.");
-	//	return;
-	//}
-	//try
-	//{
-	//	Quad = EraseErrors(Quad);
-	//	Quad = Erase(Quad);
-	//	Quad = EraseErrors(Quad);
-	//	Quad = Erase(Quad);
-	//	elCur = EraseErrors(elCur);
-	//	elCur = Erase(elCur);
-	//	allData[3] = EraseErrors(allData[3]);
-	//	allData[4] = EraseErrors(allData[4]);
-	//	allData[3] = Erase(allData[3]);
-	//	allData[4] = Erase(allData[4]);
-	//	
-	//	for (int i = 0; i < 8; i++)
-	//	{
-	//		MinAngl[i] = EraseErrors(MinAngl[i]);
-	//		MinAngl[i] = Average(MinAngl[i]);
-	//		MinAngl[i] = Erase(MinAngl[i]);
-	//		MinAngl[i] = Erase(MinAngl[i]);
-	//		MinV.push_back(FindMinV(MinAngl[i]));
-	//		if (MinAngl[i][MinV[i]].V2 > MaxMin)MaxMin = MinAngl[i][MinV[i]].V2;
-	//		helper << MinAngl[i][MinV[i]].V2 << "\t";
-	//		if (MinAngl[i][MinV[i]].V2 > MinCoef)
-	//		{
-	//			QMessageBox::warning(window, "Error", "Umin > 30 \n" +
-	//				QString::fromStdString(to_string(MinAngl[i][MinV[i]].angle) + " " + to_string(MinAngl[i][MinV[i]].min) + "'"
-	//					+ " " + to_string(MinAngl[i][MinV[i]].V2)));
-	//			//return;
-	//		}
-	//	}
-	//	helper << "\n" << allData.size();
-	//}
-	//catch (...)
-	//{
-	//	QMessageBox::warning(window, "Error", "Не удалось выполнить обработку данных.");
-	//	return;
-	//}
-	//
-	//try
-	//{
-	//	MaxQuad = FindMaxV(Quad);
-	//	int tmp1 = FindMaxV(allData[3]);
-	//	int tmp2 = FindMaxV(allData[4]);
-	//	MaxU1 = (allData[3][tmp1].V2 * 4);
-	//	MaxU2 = (allData[4][tmp2].V2 * 4);
-	//	MaxTok = FindMaxV(elCur);
-	//	writer << "0';";
-	//	model->setItem(loop, 1, new QStandardItem(QString::fromStdString("0'")));
-	//	for (int i = 1; i < 8; i++)
-	//	{
-	//		int angleT = MinAngl[i][MinV[i]].angle - Diap265[i][0];
-	//		int minT = MinAngl[i][MinV[i]].min;
+	catch (...)
+	{
+		QMessageBox::warning(window, "Error", "Не удалось выполнить обработку данных.");
+		return;
+	}
+	try
+	{
+		allData[3] = EraseErrors(allData[3]);
+		allData[4] = EraseErrors(allData[4]);
+		
+		for (int i = 0; i < 8; i++)
+		{	
+			MinAngl[i] = CutOff(1000, MinAngl[i]);
+			MinAngl[i] = Erase(MinAngl[i]);
+			MinAngl[i] = EraseErrors(MinAngl[i]);
+			MinAngl[i] = Average(MinAngl[i]);
+			MinV.push_back(FindMinV(MinAngl[i]));
+			MinAngl[i][MinV[i]].V2 *= MinCoef;
+			if (MinAngl[i][MinV[i]].V2 > MaxMin)MaxMin = MinAngl[i][MinV[i]].V2;
+			helper << MinAngl[i][MinV[i]].V2 << "\t";
+			minV.push_back(MinAngl[i][MinV[i]].V2);
+		}
+		helper << "\n" << allData.size() << "\n";
+	}
+	catch (...)
+	{
+		QMessageBox::warning(window, "Error", "Не удалось выполнить обработку данных.");
+		return;
+	}
+	try
+	{
+		MaxQuad = Quad[FindMaxV(Quad)].V2;
+		int tmp1 = FindMaxV(allData[3]);
+		int tmp2 = FindMaxV(allData[4]);
+		MaxU1 = (allData[3][tmp1].V2 * 4) / 1000;       
+		MaxU2 = (allData[4][tmp2].V2 * 4) / 1000;
+		MaxTok = elCur[FindMaxV(elCur)].V2 / 10;
+		writer << "0', " << minV[0] << ";";
 
-	//		int angleM = MinAngl[0][MinV[0]].angle * 60 + MinAngl[0][MinV[0]].min;
-	//		int delta = (angleT * 60 + minT) - angleM;
-	//		angleT = delta / 60;
-	//		minT = delta % 60;
+		MaxQuad *= QuadCoef;
+		MaxTok *= ICoef;
+		MaxU1 *= UCoef;
+		MaxU2 *= UCoef;
 
-	//		model->setItem(loop, i+1, new QStandardItem(QString::fromStdString(to_string(minT) + "'")));
-	//		writer << minT << "';";
-	//		Grad.push_back(minT);
-	//	}
-	//	writer << "\n";
-	//	UMin = (MaxMin * 3.6) / ((MaxU1) / 1000);
-	//}
-	//catch (...)
-	//{
-	//	QMessageBox::warning(window, "Error", "Не удалось вычислить отклонение роторов, проверьте правильность установки датчика.");
-	//	return;
-	//}
 
-	//float temp = elCur[MaxTok].V2 / 10;
-	//writer << UMin << "\n" << (MaxU1)/1000 << "\n" << (MaxU2)/1000 << "\n" << Quad[MaxQuad].V2 << "\n" << elCur[MaxTok].V2 / 10 << "\n" << NumberDevice.toStdString();
-	//QStandardItem* QuadText = new QStandardItem(QString::fromStdString(to_string((Quad[MaxQuad].V2)).erase(5, 9)));
-	//QStandardItem* MaxU1Text = new QStandardItem(QString::fromStdString(to_string(MaxU1 /1000).erase(4, 9)));
-	//QStandardItem* MaxU2Text = new QStandardItem(QString::fromStdString(to_string(MaxU2 /1000).erase(6, 9)));
-	//QStandardItem* UMinText = new QStandardItem(QString::fromStdString(to_string((UMin)).erase(3, 9)));
-	//QStandardItem* MaxTokText = new QStandardItem(QString::fromStdString(to_string((temp)).erase(4, 9)));
+		model->setItem(loop, 1, new QStandardItem(QString::fromStdString("0', " + to_string(minV[0]) + "    ")));
+		ConvertAngle(angleFloat[0]);
+		helper << min << "'   " << sec << "''  -  ";
+		for (int i = 1; i < 8; i++)
+		{
+			int angleT = MinAngl[i][MinV[i]].angle - Diap265[i][0];
+			int minT = MinAngl[i][MinV[i]].min;
 
-	//Quad[MaxQuad].V2 <= 100 ? QuadText->setBackground(green) : (Quad[MaxQuad].V2 <= 200 ? QuadText->setBackground(yellow) : QuadText->setBackground(red));
-	//(MaxU1) /1000 <= 34 ? MaxU1Text->setBackground(red) : (MaxU1) /1000 >= 38 ? MaxU1Text->setBackground(red) : MaxU1Text->setBackground(green);
-	//(MaxU2) /1000 <= 19 ? MaxU2Text->setBackground(red) : (MaxU2) /1000 >= 25 ? MaxU2Text->setBackground(red) : MaxU2Text->setBackground(green);
-	//UMin <= 5 ? UMinText->setBackground(green) : UMin <= 7.5 ? UMinText->setBackground(yellow) : UMinText->setBackground(red);
-	//temp <= 38 ? MaxTokText->setBackground(red) : elCur[MaxTok].V2 / 10  <= 52 ? MaxTokText->setBackground(green) : MaxTokText->setBackground(red);
+			int angleM = MinAngl[0][MinV[0]].angle * 60 + MinAngl[0][MinV[0]].min;
+			int delta = (angleT * 60 + minT) - angleM;
+			angleT = delta / 60;
+			minT = delta % 60;
 
-	//model->setItem(loop, 0, UMinText);
-	//model->setItem(loop, 9, MaxU1Text);
-	//model->setItem(loop, 10, MaxU2Text);
-	//model->setItem(loop, 11, QuadText);
-	//model->setItem(loop, 12, MaxTokText);
+			ConvertAngle(angleFloat[i] - Diap265[i][0] - angleFloat[0]);
+			helper << min << "'   " << sec << "''  -  ";
+			
+			if (sec > 35)
+			{
+				if (min > 0)
+					min += 1;
+				else
+					min -= 1;
+			}
+			minAngle.push_back(min);
+			writer << min << "', " << minV[i] << ";";
+		}
+		writer << "\n";
+		bool t1 = false;
+		bool t2 = false;
+		helper << "\n";
+		auto MinMaxAngle = minmax_element(minAngle.begin(), minAngle.end());
+		for (int i = 1; i < 8; i++)
+		{
+			QStandardItem* tempAng = new QStandardItem(QString::fromStdString(to_string(minAngle[i-1]) + "', " + to_string(minV[i]) + "    "));
+			if (minAngle[i - 1] == *MinMaxAngle.first && !t1)
+			{
+				helper << minAngle[i - 1] << "\n";
+				tempAng->setBackground(green);
+				t1 = true;
+			}
+			if (minAngle[i - 1] == *MinMaxAngle.second && !t2)
+			{
+				tempAng->setBackground(green);
+				helper << minAngle[i - 1] << "\n";
+				t2 = true;
+			}
+			model->setItem(loop, i + 1, tempAng);
+		}
 
-	//for (int i = 0; i < MinAngl.size(); i++)
-	//{
-	//	Serialization("Dt" + to_string(i), MinAngl[i]);
-	//}
-	//Serialization("MaxU1", allData[3]);
-	//Serialization("MaxU2", allData[4]);
-	//Serialization("Quad", Quad);
-	//Serialization("Tok", elCur);// tok/10
-	//
-	//string file1 = "265D" + to_string(fileNum);
-	//std::ofstream _file1(file1 + ".txt", std::ios_base::out);
-	//if (_file1)
-	//{
-	//	_file1 << writer.str();
-	//}
-	//_file1.close();
+		UMin = (MaxMin * 3.6) / ((MaxU1));
+	}
+	catch (...)
+	{
+		QMessageBox::warning(window, "Error", "Не удалось вычислить отклонение роторов, проверьте правильность установки датчика.");
+		return;
+	}
+	try
+	{
+		writer << std::format("{:.1f}", UMin) << "\n" << std::format("{:.1f}", (MaxU1)) << "\n" << std::format("{:.1f}", (MaxU2)) << "\n" << std::format("{:.1f}", MaxQuad) << "\n" << std::format("{:.1f}", MaxTok) << "\n" << NumberDevice.toStdString();
+		QStandardItem* QuadText = new QStandardItem(QString::fromStdString(std::format("{:.1f}", MaxQuad)));
+		QStandardItem* MaxU1Text = new QStandardItem(QString::fromStdString(std::format("{:.1f}", (MaxU1))));
+		QStandardItem* MaxU2Text = new QStandardItem(QString::fromStdString(std::format("{:.1f}", (MaxU2))));
+		QStandardItem* UMinText = new QStandardItem(QString::fromStdString(std::format("{:.1f}", UMin)));
+		QStandardItem* MaxTokText = new QStandardItem(QString::fromStdString(std::format("{:.1f}", MaxTok)));
+		QStandardItem* AssimetryText = new QStandardItem(QString::fromStdString(std::format("{:.1f}", assym)));
 
-	//std::ofstream _file2("helper.txt", std::ios_base::out);
-	//if (_file2)
-	//{
-	//	_file2 << helper.str();
-	//}
-	//_file2.close();
+		MaxQuad <= 100 ? QuadText->setBackground(green) : (MaxQuad <= 200 ? QuadText->setBackground(yellow) : QuadText->setBackground(red));
+		(MaxU1) <= 34 ? MaxU1Text->setBackground(red) : (MaxU1) >= 38 ? MaxU1Text->setBackground(red) : MaxU1Text->setBackground(green);
+		(MaxU2) <= 19 ? MaxU2Text->setBackground(red) : (MaxU2) >= 25 ? MaxU2Text->setBackground(red) : MaxU2Text->setBackground(green);
+		UMin <= 5 ? UMinText->setBackground(green) : UMin <= 7.5 ? UMinText->setBackground(yellow) : UMinText->setBackground(red);
+		MaxTok <= 38 ? MaxTokText->setBackground(red) : MaxTok <= 52 ? MaxTokText->setBackground(green) : MaxTokText->setBackground(red);
 
-	//loop++;
-	//fileNum++;
+		model->setItem(loop, 0, UMinText);
+		model->setItem(loop, 9, MaxU1Text);
+		model->setItem(loop, 10, MaxU2Text);
+		model->setItem(loop, 11, QuadText);
+		model->setItem(loop, 12, MaxTokText);
+
+		for (int i = 0; i < MinAngl.size(); i++)
+		{
+			Serialization("Dt" + to_string(i), MinAngl[i]);
+		}
+		Serialization("MaxU1", allData[3]);
+		Serialization("MaxU2", allData[4]);
+		Serialization("Quad", Quad);
+		Serialization("Tok", elCur);// tok/10
+	}
+	catch (...)
+	{
+		QMessageBox::warning(window, "Error", "Ошибка обработки таблицы.");
+		return;
+	}
+	
+	string file1 = "265D" + to_string(fileNum);
+	std::ofstream _file1(file1 + ".txt", std::ios_base::out);
+	if (_file1)
+	{
+		_file1 << writer.str();
+	}
+	_file1.close();
+
+	std::ofstream _file2("helper.txt", std::ios_base::out);
+	if (_file2)
+	{
+		_file2 << helper.str();
+	}
+	_file2.close();
+
+	loop++;
+	fileNum++;
 }//u min = findmax(u min) * 3.6 / MaxU1
 
 void StepWindow::Test()
@@ -731,12 +773,13 @@ void StepWindow::Test()
 		}
 		else if (DeviceName == "СКТ-265Д")
 		{
-			data = Erase(data);
 			Serialization("Data0", data);
 			Test265DComplete();
 		}
 	}
 	float ref = work->measure->refAngle;
+	if (DeviceName == "СКТ-265Д")ref += 5.f;
+	if (ref > 360)ref -= 360;
 	ConvertAngle(ref);
 	if (Contains(data, ref))return;
 	data.push_back(Read());
@@ -1428,7 +1471,7 @@ void StepWindow::LoadWindow(QString device)
 				{
 					if (text[j] == ';')
 					{
-						model->setItem(i, k, new QStandardItem(QString::fromStdString(tmp)));
+						model->setItem(i, k, new QStandardItem(QString::fromStdString(tmp + "\t")));
 						k++;
 						tmp = "";
 					}
@@ -1667,10 +1710,10 @@ void StepWindow::Start()
 
 void StepWindow::StartMonitor()
 {
-	/*if (!work->port->isOpen())return;
+	if (!work->port->isOpen())return;
 	timer->start();
-	work->Monitor();*/
-	Test265DComplete();
+	work->Monitor();
+	//Test265DComplete();
 }
 
 void StepWindow::StatusConnect(bool connected)
@@ -1721,7 +1764,7 @@ void StepWindow::StartUpConverter()
 	}
 	else if (DeviceName == "СКТ-265Д")
 	{
-		system("Converter.exe SKT265");
+		system("Converter.exe 265D");
 	}
 
 	fileNum = 0;
@@ -1851,7 +1894,7 @@ bool StepWindow::Dialog()
 	bool ok;
 	QString text = QInputDialog::getText(this,
 		QString::fromUtf8("Ввод"),
-		QString::fromUtf8("Введите номер изделя:"),
+		QString::fromUtf8("Введите номер изделия:"),
 		QLineEdit::Normal,
 		QDir::home().dirName(), &ok);
 	NumberDevice = text;
@@ -2189,6 +2232,25 @@ vector<Data> StepWindow::Average(vector<Data> cont)
 	return temp;
 }
 
+vector<Data> StepWindow::CutOff(int value, vector<Data> cont)
+{
+	vector<Data> temp;
+	try
+	{
+		for (int i = 0; i < cont.size(); i++)
+		{
+			if (cont[i].V2 < value)
+				temp.push_back(cont[i]);
+		}
+	}
+	catch (...)
+	{
+		QMessageBox::warning(window, "Error", "Ошибка обработки участков измерения.");
+		return cont;
+	}
+	return temp;
+}
+
 vector<Data> StepWindow::EraseErrors(vector<Data> cont)
 {
 	vector<Data> temp;
@@ -2238,7 +2300,7 @@ vector<Data> StepWindow::EraseErrors(vector<Data> cont)
 			float val1 = (temp[i - 1].V2 + temp[i - 2].V2) / 2;
 			float val2 = (temp[i + 1].V2 + temp[i + 2].V2) / 2;
 			float delta = (val1 + val2) / 10;
-			if (val1 < 50)delta = 5;
+			if (val1 > 1000) delta = (val1 + val2) / 30;
 			if (abs(temp[i].V2 - val1) < delta || abs(temp[i].V2 - val2) < delta)
 				result.push_back(temp[i]);
 		}
@@ -2249,9 +2311,9 @@ vector<Data> StepWindow::EraseErrors(vector<Data> cont)
 vector<Data> StepWindow::Erase(vector<Data> cont)
 {
 	vector<Data> result;
-	int start = cont[5].angle;
-	int end = cont[cont.size() - 5].angle;
-	for (int i = 5; i < cont.size() - 5; i++)
+	int start = cont[9].angle;
+	int end = cont[cont.size() - 10].angle;
+	for (int i = 10; i < cont.size() - 10; i++)
 	{
 		if (cont[i].angle != start && cont[i].angle != end)
 			result.push_back(cont[i]);
@@ -2407,6 +2469,8 @@ Data StepWindow::Read()
 	temp.min = min;
 	temp.sec = sec;
 	temp.angleGrad = work->measure->refAngle;
+	if (DeviceName == "СКТ-265Д")temp.angleGrad += 5;
+	if (temp.angleGrad > 360)temp.angleGrad -= 360;
 	temp.V1 = measures_t(work->measure->Result).V1.RMS;
 	temp.V2 = measures_t(work->measure->Result).V2.RMS;
 	temp.Phase1 = measures_t(work->measure->Result).V1.Phase;

@@ -24,7 +24,7 @@ void Monitoring::Create()
 	QObject::connect(ui.btnStop, &QPushButton::clicked, this, &Monitoring::Stop);
 	QObject::connect(ui.ChangeSettings, &QPushButton::clicked, this, &Monitoring::ChangeSettings);
 	QObject::connect(ui.btUpdate, &QPushButton::clicked, this, &Monitoring::Zero);
-	//QObject::connect(ui.btnStart, &QPushButton::clicked, this, &Monitoring::Start);
+	//QObject::connect(ui.btnStart, &QPushButton::clicked, this, &Monitoring::Start);ыв
 
 	QPushButton *aboutButton = new QPushButton("О программе");
 	aboutButton->setShortcut(QKeySequence("CTRL + O"));
