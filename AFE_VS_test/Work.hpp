@@ -325,7 +325,19 @@ public:
 
 		try
 		{
-			std::ifstream _file("Init.txt");
+			std::ifstream _file;
+			if (device == "СКТ-232Б")
+			{
+				_file.open("init232B.txt");
+			}
+			else if (device == "СКТ-265Д")
+			{
+				_file.open("init265D.txt");
+			}
+			else if (device == "45Д20-2")
+			{
+				_file.open("init45D20.txt");
+			}
 			string text;
 			getline(_file, text);
 			OutputU = stof(text);

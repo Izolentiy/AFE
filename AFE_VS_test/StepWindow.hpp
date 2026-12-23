@@ -119,6 +119,9 @@ public:
 	/*@brief Метод покдлючения к com-порту
 	*/
 	void Connect();
+	/*@brief Метод заполнения начального окна
+	* @param device - текущий прибор
+	*/
 	void LoadWindow(QString device);
 	/*@brief Метод отключения от com-порта
 	*/
@@ -133,7 +136,6 @@ public:
 	* @param _angle - угол с плавающей запятой
 	*/
 	void ConvertAngle(float angle);
-	void ConvertAngle(float angle,bool twin);
 	/*@brief Метод обработки данных после завершения измерений на СКТ-232Б
 	*/
 	void Test232BComplete();
@@ -169,21 +171,25 @@ public:
 	/*@brief Метод вызывающий диалоговое окно для записи номера строки
 	*/
 	bool DialogDel();
+	/*@brief О программе
+	*/
 	void AboutProgramm();
-	/*@brief Функция для установки заголовков модели
+	/*@brief Метод для установки заголовков модели
 	*/
 	void setModelHeaders(QStandardItemModel* model, const QStringList& headers);
-	/*@brief Функция для заполнения модели для устройства "45Д20-2"
+	/*@brief Метод для заполнения модели для устройства "45Д20-2"
 	*/
 	void setupDevice45D20(QStandardItemModel* model);
-	/*@brief Функция для заполнения модели для устройства "СКТ-232Б"
+	/*@brief Метод для заполнения модели для устройства "СКТ-232Б"
 	*/
 	void setupDeviceSKT232B(QStandardItemModel* model);
+	/*@brief Метод для заполнения модели для устройства "СКТ-265Д"
+	*/
 	void setupDeviceSKT265D(QStandardItemModel* model);
-	/*@brief Функция удаления старого файла конвертации
+	/*@brief Метод удаления старого файла конвертации
 	*/
 	void deleteOldFiles();
-	/*@brief Функция записи данных в файл конвертации
+	/*@brief Метод записи данных в файл конвертации
 	*/
 	void writeDataToFile(QStandardItemModel* model, int fileIndex);
 	/*@brief Метод обмена данными мужду двумя параметрами
@@ -276,8 +282,13 @@ public:
 	* @param cont - контенер данных измеренных прибором
 	* @returns Изменённый контенер данных
 	*/
-	vector<Data> CutOff(int value, vector<Data> cont);
 	vector<Data> EraseErrors(vector<Data> cont);
+	/*@brief Метод удаления данных выше целевого напряжения
+	* @param value - целевое напряжение
+	* @param cont - контенер данных измеренных прибором
+	* @returns Изменённый контенер данных
+	*/
+	vector<Data> CutOff(int value, vector<Data> cont);
 	/*@brief Метод удаления одного данных по одному градусу в начале и конце
 	* @param cont - контенер данных измеренных прибором
 	* @returns Изменённый контенер данных
@@ -343,7 +354,7 @@ private:
 	QPushButton* btnTest;// Кнопка теста
 	QPushButton* btnRefreshPort;// Кнопка обновления com-портов
 	QPushButton* btnStop;// Кнопка остановки процессов
-	QPushButton* btnMonitor;
+	QPushButton* btnMonitor;// Кнопка мониторинга
 
 	QTextEdit* textDir;// Текствоое окно для записи направления движения мотора
 	QTextEdit* textPeriod;// Текстовое окно для записи периода импульсов
@@ -364,7 +375,7 @@ private:
 	int angle = 0;// Угол в градусах целочисленный
 	int min = 0;// Минуты угла
 	int sec = 0;// Секунды Угла
-	float secDec = 0;
+	float secDec = 0;// Дробная часть секунд угла
 	int Dir;// Направление вращения мотора
 	int StepRatio;// Длинна шага
 	int Period;// Период импульсов
@@ -410,7 +421,8 @@ private slots:
 	*@brief Тест прибора
 	*/
 	void Test();
+	/*
+	*@brief Смена прибора
+	*/
 	void SwitchDevice();
 };
-//туду
-//if v2 > 250 - проверить подключение в колодке

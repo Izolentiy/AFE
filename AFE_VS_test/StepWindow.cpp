@@ -1327,9 +1327,20 @@ void StepWindow::CreateWindow(QString device)
 
 void StepWindow::LoadWindow(QString device)
 {
-
 	try {
-		std::ifstream _file("Init.txt");
+		std::ifstream _file;
+		if (device == "СКТ-232Б")
+		{
+			_file.open("init232B.txt");
+		}
+		else if (device == "СКТ-265Д")
+		{
+			_file.open("init265D.txt");
+		}
+		else if (device == "45Д20-2")
+		{
+			_file.open("init45D20.txt");
+		}
 		string text;
 		getline(_file, text);
 		getline(_file, text);
@@ -1867,25 +1878,10 @@ void StepWindow::ConvertAngle(float _angle)
 	secDec = std::round(_sec * 10.0f) / 10.0f;
 }
 
-void StepWindow::ConvertAngle(float _angle, bool twin)
-{
-	float grad, _min, _sec;
-	grad = std::trunc(_angle);
-	_min = _angle - grad;
-	if (twin)
-		_min = std::trunc(_min * 120.0);
-	_sec = (_angle - grad) * 120.0 - _min;
-	_sec = _sec * 60.0;//std::trunc(_sec * 60.0);
-	angle = grad;
-	min = _min;
-	sec = _sec;
-	secDec = std::round(_sec * 10.0f) / 10.0f;
-}
-
 void StepWindow::AboutProgramm()
 {
 	QMessageBox box;
-	box.setText("Программа измерений программноаппаратного комплекса УПП-1 версия 0.2026.08.03 \nFirmware версия 1.0 \nИдентификационный номер (CRC32): 889DBC3C");
+	box.setText("Программа измерений программноаппаратного комплекса УПП-1 версия 0.2026.12.23 \nFirmware версия 1.0 \nИдентификационный номер (CRC32): 889DBC3C");
 	box.exec();
 }
 
