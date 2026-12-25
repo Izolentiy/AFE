@@ -54,7 +54,7 @@
     <QtBuildConfig>debug</QtBuildConfig>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="QtSettings">
-    <QtInstall>6.8.0_msvc2019_64(2)</QtInstall>
+    <QtInstall>6.8.0_msvc2019_64</QtInstall>
     <QtModules>core;gui;widgets;serialport</QtModules>
     <QtBuildConfig>release</QtBuildConfig>
   </PropertyGroup>
@@ -85,7 +85,7 @@
     <ExecutablePath>C:\qt\creator\6.8.0\msvc2019_64\lib;C:\qt\creator\6.8.0\msvc2019_64\lib\cmake\Qt6SerialPort;$(ExecutablePath)</ExecutablePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
-    <ExecutablePath>D:\qt\creator\6.8.0\msvc2019_64\lib\cmake\Qt6SerialPort;D:\qt\creator\6.8.0\msvc2019_64\lib;$(ExecutablePath)</ExecutablePath>
+    <ExecutablePath>C:\qt\creator\6.8.0\msvc2019_64\lib;C:\qt\creator\6.8.0\msvc2019_64\lib\cmake\Qt6SerialPort;$(ExecutablePath)</ExecutablePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='GG|x64'">
     <ExecutablePath>C:\qt\creator\6.8.0\msvc2019_64\lib;C:\qt\creator\6.8.0\msvc2019_64\lib\cmake\Qt6SerialPort;$(ExecutablePath)</ExecutablePath>
@@ -103,7 +103,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>D:\Work\AFE_VS_test\vcpkg\poco-1.13.2\Foundation\include;D:\qt\creator\6.8.0\msvc2019_64\include\QtSerialPort;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\munkonovne\source\repos\AFE_VS_test\vcpkg\poco-1.13.2\Foundation\include;C:\qt\creator\6.8.0\msvc2019_64\include\QtSerialPort;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>$(Qt_DEFINES_);%(PreprocessorDefinitions);QT_SERIALPORT_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -168,6 +168,7 @@
       <QtMocFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(Filename).moc</QtMocFileName>
     </ClCompile>
     <QtRcc Include="AFE_VS_test.qrc" />
+    <QtRcc Include="resource.qrc" />
     <QtUic Include="AFE_VS_test.ui" />
     <ClCompile Include="main.cpp" />
     <QtUic Include="Monitoring.ui" />

@@ -1,4 +1,6 @@
 ﻿#pragma once
+#include <QApplication>
+
 #include "StartWindow.hpp"
 
 /*
@@ -10,28 +12,29 @@
 */
 int main(int argc, char* argv[])
 {
-    QApplication a(argc, argv);
+    QApplication app(argc, argv);
+    QCoreApplication::setApplicationVersion("1.0"); // TODO: автоматическое версионирование
+    
+    // Задаём стили для элементов интерфейса из файла
     qApp->setStyle(QStyleFactory::create("Fusion"));
-    QCoreApplication::setApplicationVersion("1.0");
+    //QFile styleFile(":/style.qss");
+    //if (styleFile.open(QFile::ReadOnly | QFile::Text))
+    //{
+    //    app.setStyleSheet(styleFile.readAll());
+    //    styleFile.close();
+    //}
 
-    QCommandLineParser parser;
-    parser.setApplicationDescription("");
-    parser.addHelpOption();
-    parser.addVersionOption();
-    QCommandLineOption portOption(QStringList() << "d" << "device", "Device type: 45Д20-2; СКТ-232Б; СКТ-265Д.", "Device", "45Д20-2");
-    parser.addOption(portOption);
-    parser.process(a);
+    // Раскомментировать для программы монитора
+    //Monitoring window{};
+    //QCoreApplication::setApplicationName("Монитор");
+    //window.show();
+    //return app.exec();
 
-
-    //включить для программы монитора
-    /*Monitoring w{};
-    QCoreApplication::setApplicationName("Монитор");
-    w.show();
-    return a.exec();*/
-
-    //включить для программы метер
+    // Раскомментировать для программы тестирования
     StartWindow main{};
     main.show();
-    return 0;
+    return app.exec();
 }
+// TODO: автоматическое версионирование,
+// TODO: вынести все константы в отдельный файл, чтобы было проще отслеживать и изменять их
 // Основная версия В.1.дд.мм.гг

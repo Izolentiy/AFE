@@ -7,6 +7,7 @@
 #include <QMdiArea>
 #include <QTimer>
 #include <QTime>
+#include <QPlainTextEdit>
 #include <map>
 #include <sstream>
 
@@ -192,12 +193,6 @@ public:
 	/*@brief Метод записи данных в файл конвертации
 	*/
 	void writeDataToFile(QStandardItemModel* model, int fileIndex);
-	/*@brief Метод обмена данными мужду двумя параметрами
-	* @param val1 - первый параметр
-	* @param val2 - второй параметр
-	* @returns
-	*/
-	void SwapData(Data& val1, Data& val2);
 	/*@brief Метод поиска угла
 	* @param cont - контенер данных измеренных прибором
 	* @returns Индекс угла
@@ -294,19 +289,6 @@ public:
 	* @returns Изменённый контенер данных
 	*/
 	vector<Data> Erase(vector<Data> cont);
-	/*@brief Метод удаления одного элемента
-	* @param cont - контенер данных измеренных прибором
-	* @param index - Индекс удаляемого элемента
-	* @returns Изменённый контенер данных
-	*/
-	vector<Data> Erase(vector<Data> cont, int index);
-	/*@brief Метод удаления диапазона элементов
-	* @param cont - контенер данных измеренных прибором
-	* @param left - Левая граница диапазона
-	* @param right - Правая граница диапазона
-	* @returns Изменённый контенер данных
-	*/
-	vector<Data> Erase(vector<Data> cont, int left, int right);
 	/*@brief Метод сдвига угла и минут относительно минимума напряжения
 	* @param cont - контенер данных измеренных прибором
 	* @param minInd - индекс элемента с минимальным напряжением

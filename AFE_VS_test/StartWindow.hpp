@@ -1,9 +1,5 @@
 ﻿#pragma once
 #include "Monitoring.h"
-#include <QApplication>
-#include <QLocale>
-#include <QTranslator>
-#include <QCommandLineParser>
 
 class StartWindow : public QMainWindow
 {

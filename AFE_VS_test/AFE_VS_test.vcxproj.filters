@@ -56,6 +56,9 @@
     <QtUic Include="AFE_VS_test.ui">
       <Filter>Form Files</Filter>
     </QtUic>
+    <QtRcc Include="resource.qrc">
+      <Filter>Resource Files</Filter>
+    </QtRcc>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">

@@ -1830,40 +1830,6 @@ void StepWindow::RefreshComBox()
 	}
 }
 
-void StepWindow::SwapData(Data& val1, Data& val2)
-{
-	Data tmp;
-	tmp.angle = val1.angle;
-	tmp.I = val1.I;
-	tmp.IPhase = val1.IPhase;
-	tmp.min = val1.min;
-	tmp.sec = val1.sec;
-	tmp.Phase1 = val1.Phase1;
-	tmp.Phase2 = val1.Phase2;
-	tmp.V1 = val1.V1;
-	tmp.V2 = val1.V2;
-
-	val1.angle = val2.angle;
-	val1.I = val2.I;
-	val1.IPhase = val2.IPhase;
-	val1.min = val2.min;
-	val1.sec = val2.sec;
-	val1.Phase1 = val2.Phase1;
-	val1.Phase2 = val2.Phase2;
-	val1.V1 = val2.V1;
-	val1.V2 = val2.V2;
-
-	val2.angle = tmp.angle;
-	val2.I = tmp.I;
-	val2.IPhase = tmp.IPhase;
-	val2.min = tmp.min;
-	val2.sec = tmp.sec;
-	val2.Phase1 = tmp.Phase1;
-	val2.Phase2 = tmp.Phase2;
-	val2.V1 = tmp.V1;
-	val2.V2 = tmp.V2;
-}
-
 void StepWindow::ConvertAngle(float _angle)
 {
 	float grad, _min, _sec;
@@ -2315,28 +2281,6 @@ vector<Data> StepWindow::Erase(vector<Data> cont)
 			result.push_back(cont[i]);
 	}
 	return result;
-}
-
-vector<Data> StepWindow::Erase(vector<Data> cont, int index)
-{
-	vector<Data> temp;
-	for (int i = 0; i < cont.size(); i++)
-	{
-		if (i == index)continue;
-		temp.push_back(cont[i]);
-	}
-	return temp;
-}
-
-vector<Data> StepWindow::Erase(vector<Data> cont, int left, int right)
-{
-	vector<Data> temp;
-	for (int i = 0; i < cont.size(); i++)
-	{
-		if (i > left && i < right)continue;
-		temp.push_back(cont[i]);
-	}
-	return temp;
 }
 
 vector<Data> StepWindow::AngleOffset(vector<Data> cont, int minInd)

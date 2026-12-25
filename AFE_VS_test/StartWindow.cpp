@@ -57,59 +57,59 @@ int StartWindow::BtnSkt265()
 void StartWindow::CreateWindow()
 {
 	btnSkt232 = new QPushButton("Метер СКТ-232Б");
-	btnSkt232->setMinimumWidth(200);
-	btnSkt232->setMinimumHeight(50);
-	btnSkt232->setStyleSheet("QPushButton{"
-		"background-color: #323232;"
-		"color: #CCCCCC;"
-		"border-style: outset;"
-		"border-width: 2px;"
-		"border-radius: 10px;"
-		"border-color: #CCCCCC;"
-		"font: bold 14px;"
-		"min-width: 10em;"
-		"padding: 6px;"
-		"}"
-		"QPushButton::pressed{"
-		"background-color:  #666666;"
-		"border-style: inset;"
-		"}");
+	//btnSkt232->setMinimumWidth(200);
+	//btnSkt232->setMinimumHeight(50);
+	//btnSkt232->setStyleSheet("QPushButton{"
+	//	"background-color: #323232;"
+	//	"color: #CCCCCC;"
+	//	"border-style: outset;"
+	//	"border-width: 2px;"
+	//	"border-radius: 10px;"
+	//	"border-color: #CCCCCC;"
+	//	"font: bold 14px;"
+	//	"min-width: 10em;"
+	//	"padding: 6px;"
+	//	"}"
+	//	"QPushButton::pressed{"
+	//	"background-color:  #666666;"
+	//	"border-style: inset;"
+	//	"}");
 	btnSkt265 = new QPushButton("Метер СКТ-265Д");
-	btnSkt265->setMinimumWidth(200);
-	btnSkt265->setMinimumHeight(50);
-	btnSkt265->setStyleSheet("QPushButton{"
-		"background-color: #323232;"
-		"color: #CCCCCC;"
-		"border-style: outset;"
-		"border-width: 2px;"
-		"border-radius: 10px;"
-		"border-color: #CCCCCC;"
-		"font: bold 14px;"
-		"min-width: 10em;"
-		"padding: 6px;"
-		"}"
-		"QPushButton::pressed{"
-		"background-color:  #666666;"
-		"border-style: inset;"
-		"}");
+	//btnSkt265->setMinimumWidth(200);
+	//btnSkt265->setMinimumHeight(50);
+	//btnSkt265->setStyleSheet("QPushButton{"
+	//	"background-color: #323232;"
+	//	"color: #CCCCCC;"
+	//	"border-style: outset;"
+	//	"border-width: 2px;"
+	//	"border-radius: 10px;"
+	//	"border-color: #CCCCCC;"
+	//	"font: bold 14px;"
+	//	"min-width: 10em;"
+	//	"padding: 6px;"
+	//	"}"
+	//	"QPushButton::pressed{"
+	//	"background-color:  #666666;"
+	//	"border-style: inset;"
+	//	"}");
 	btn45D20 = new QPushButton("Метер 45Д-20-2");
-	btn45D20->setMinimumWidth(200);
-	btn45D20->setMinimumHeight(50);
-	btn45D20->setStyleSheet("QPushButton{"
-		"background-color: #323232;"
-		"color: #CCCCCC;"
-		"border-style: outset;"
-		"border-width: 2px;"
-		"border-radius: 10px;"
-		"border-color: #CCCCCC;"
-		"font: bold 14px;"
-		"min-width: 10em;"
-		"padding: 6px;"
-		"}"
-		"QPushButton::pressed{"
-		"background-color:  #666666;"
-		"border-style: inset;"
-		"}");
+	//btn45D20->setMinimumWidth(200);
+	//btn45D20->setMinimumHeight(50);
+	//btn45D20->setStyleSheet("QPushButton{"
+	//	"background-color: #323232;"
+	//	"color: #CCCCCC;"
+	//	"border-style: outset;"
+	//	"border-width: 2px;"
+	//	"border-radius: 10px;"
+	//	"border-color: #CCCCCC;"
+	//	"font: bold 14px;"
+	//	"min-width: 10em;"
+	//	"padding: 6px;"
+	//	"}"
+	//	"QPushButton::pressed{"
+	//	"background-color:  #666666;"
+	//	"border-style: inset;"
+	//	"}");
 
 	QObject::connect(btnSkt232, &QPushButton::clicked, this, &StartWindow::BtnSkt232);
 	QObject::connect(btn45D20, &QPushButton::clicked, this, &StartWindow::Btn45D20);
