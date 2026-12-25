@@ -315,14 +315,15 @@ private:
 
 	vector<Data> data;// Контенер считанных данных
 	vector<vector<Data>> allData;// Контенер данных разделённых на схемы комутации
-
-	QStandardItemModel* model = new QStandardItemModel(15, 23);//Таблица расчёта данных
-	QComboBox* comboPort1;// Раскрывающшийся список с доступными com-портами
-	QComboBox* CurrentDevice;// Выбор текущего прибора
-	QComboBox* DirBox;//Направление движения
-	QComboBox* Steps;//Длинна шага
-	QLabel* label;// Заголовок
-	QLabel* StatusCon;//Статус подключения
+	
+	QStandardItemModel* model = new QStandardItemModel(15, 23);
+	//QStandardItemModel* model = nullptr;//Таблица расчёта данных
+	QComboBox* comboPort1 = nullptr;// Раскрывающшийся список с доступными com-портами
+	QComboBox* CurrentDevice = nullptr;// Выбор текущего прибора
+	QComboBox* DirBox = nullptr;//Направление движения
+	QComboBox* Steps = nullptr;//Длинна шага
+	QLabel* label = nullptr;// Заголовок
+	QLabel* StatusCon = nullptr;//Статус подключения
 	QPlainTextEdit* plainTextEdit = new QPlainTextEdit();//Объект главного окна - текст вводных данных
 
 	QColor red = QColor(255, 51, 51);//красный цвет в ргб

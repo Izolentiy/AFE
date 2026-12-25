@@ -15,14 +15,31 @@ int main(int argc, char* argv[])
     QApplication app(argc, argv);
     QCoreApplication::setApplicationVersion("1.0"); // TODO: автоматическое версионирование
     
+    // Задаём цветовую палитру приложения
+    QPalette darkPalette;
+    darkPalette.setColor(QPalette::Window, QColor(40, 40, 40));
+    darkPalette.setColor(QPalette::WindowText, QColor(255, 255, 255));
+    darkPalette.setColor(QPalette::Base, QColor(75, 75, 75));
+    darkPalette.setColor(QPalette::AlternateBase, QColor(75, 75, 75));
+    darkPalette.setColor(QPalette::ToolTipBase, QColor(75, 75, 75));
+    darkPalette.setColor(QPalette::ToolTipText, QColor(255, 255, 255));
+    darkPalette.setColor(QPalette::Text, QColor(255, 255, 255));
+    darkPalette.setColor(QPalette::Button, QColor(50, 50, 50));
+    darkPalette.setColor(QPalette::ButtonText, QColor(255, 255, 255));
+    darkPalette.setColor(QPalette::BrightText, QColor(80, 80, 80));
+    darkPalette.setColor(QPalette::Link, QColor(75, 75, 75));
+    darkPalette.setColor(QPalette::Highlight, QColor(127, 133, 192));
+    darkPalette.setColor(QPalette::HighlightedText, QColor(255, 192, 255));
+    qApp->setPalette(darkPalette);
+
     // Задаём стили для элементов интерфейса из файла
     qApp->setStyle(QStyleFactory::create("Fusion"));
-    //QFile styleFile(":/style.qss");
-    //if (styleFile.open(QFile::ReadOnly | QFile::Text))
-    //{
-    //    app.setStyleSheet(styleFile.readAll());
-    //    styleFile.close();
-    //}
+    QFile styleFile(":/style.qss");
+    if (styleFile.open(QFile::ReadOnly | QFile::Text))
+    {
+        app.setStyleSheet(styleFile.readAll());
+        styleFile.close();
+    }
 
     // Раскомментировать для программы монитора
     //Monitoring window{};
@@ -31,8 +48,10 @@ int main(int argc, char* argv[])
     //return app.exec();
 
     // Раскомментировать для программы тестирования
-    StartWindow main{};
+    StartWindow main;
     main.show();
+
+    // QApplication::exec() запускает главный цикл обработки событий и должен вызываться один раз
     return app.exec();
 }
 // TODO: автоматическое версионирование,

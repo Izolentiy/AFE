@@ -192,7 +192,7 @@
     <ClInclude Include="rawService.hpp" />
     <ClInclude Include="Service.hpp" />
     <ClInclude Include="serviceRaw.hpp" />
-    <ClInclude Include="StartWindow.hpp" />
+    <QtMoc Include="StartWindow.hpp" />
     <ClInclude Include="stepService.hpp" />
     <QtMoc Include="StepWindow.hpp" />
     <ClInclude Include="Transport.hpp" />

@@ -2,21 +2,6 @@
 
 StepWindow::StepWindow(const QString& device, QWidget* parent)
 {
-	QPalette darkPalette;//Цветовая палитра приложения
-	darkPalette.setColor(QPalette::Window, QColor(40, 40, 40));
-	darkPalette.setColor(QPalette::WindowText, QColor(255, 255, 255));
-	darkPalette.setColor(QPalette::Base, QColor(75, 75, 75));
-	darkPalette.setColor(QPalette::AlternateBase, QColor(75, 75, 75));
-	darkPalette.setColor(QPalette::ToolTipBase, QColor(75, 75, 75));
-	darkPalette.setColor(QPalette::ToolTipText, QColor(255, 255, 255));
-	darkPalette.setColor(QPalette::Text, QColor(255, 255, 255));
-	darkPalette.setColor(QPalette::Button, QColor(50, 50, 50));	
-	darkPalette.setColor(QPalette::ButtonText, QColor(255, 255, 255));
-	darkPalette.setColor(QPalette::BrightText, QColor(80, 80, 80));
-	darkPalette.setColor(QPalette::Link, QColor(75, 75, 75));
-	darkPalette.setColor(QPalette::Highlight, QColor(127, 133, 192));
-	darkPalette.setColor(QPalette::HighlightedText, QColor(255, 192, 255));
-
 	work = new Work(device, 2400, 1400);
 	connect(work, &Work::portStatus, this, &StepWindow::StatusConnect);
 	DeviceName = device;
@@ -29,16 +14,14 @@ StepWindow::StepWindow(const QString& device, QWidget* parent)
 	CreateWindow(device);
 	window->showMaximized();
 
-	timer->setInterval(1.f);
+	timer->setInterval(1);
 	connect(timer, SIGNAL(timeout()), this, SLOT(Update()));
 
-	testTimer->setInterval(1.f);
+	testTimer->setInterval(1);
 	connect(testTimer, SIGNAL(timeout()), this, SLOT(Test()));
 	
 	CreateTable();
 	LoadWindow(device);
-	qApp->setPalette(darkPalette);
-	QApplication::exec();
 }
 
 void StepWindow::Test232BComplete()
